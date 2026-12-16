@@ -1,0 +1,72 @@
+[
+  {
+    "capability": "code: Next.js 16 storefront pages (/, /products, /products/patches, /products/$slug, /policies/$policy)",
+    "source": "app/",
+    "outcome": "recreate on TanStack Start",
+    "status": "verified",
+    "next_action": "none; all 5 page types render, build OK"
+  },
+  {
+    "capability": "content: catalog, jackets, reference images, store details, policies",
+    "source": "app/products/*.ts, hasho-images.json, app/store-details.tsx, app/page.tsx",
+    "outcome": "copy unchanged",
+    "status": "verified",
+    "next_action": "none; 30 of 31 original pages match element for element, the home page differs only where the source was edited after the last original build (announcement bar, 10,000+ figure)"
+  },
+  {
+    "capability": "assets: images, icons, font, favicons",
+    "source": "public/, app/fonts, app/*.png, app/favicon.ico",
+    "outcome": "copy unchanged, same URLs",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "public endpoint: POST /api/quotes (quote form with design uploads)",
+    "source": "app/api/quotes/route.ts",
+    "outcome": "server route at the same path",
+    "status": "verified",
+    "next_action": "none; validation rules covered by src/test/quote-request.test.ts and a browser run"
+  },
+  {
+    "capability": "external provider: Spacemail SMTP (mail.spacemail.com:465) to support@pachivo.co",
+    "source": "Nodemailer in app/api/quotes/route.ts",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "send one real quote after SMTP_PASSWORD is set and the app is published; SMTP from the published runtime is not yet proven"
+  },
+  {
+    "capability": "secrets: SMTP_PASSWORD (required), SMTP_HOST, SMTP_PORT (optional overrides)",
+    "source": ".env.local (not read, not copied)",
+    "outcome": "request SMTP_PASSWORD through the secure form",
+    "status": "pending",
+    "next_action": "user enters the new mailbox password in the secure form"
+  },
+  {
+    "capability": "SEO: sitemap.xml, robots.txt, page titles and descriptions",
+    "source": "app/sitemap.ts, app/robots.txt, metadata exports",
+    "outcome": "recreate",
+    "status": "verified",
+    "next_action": "none; sitemap.xml is byte-identical to the original"
+  },
+  {
+    "capability": "schema, records, auth, authorization, storage, schedules, webhooks, payments, AI, analytics",
+    "source": "none found in source",
+    "outcome": "not applicable",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "cutover: pachivo.co domain currently on Vercel",
+    "source": ".vercel/",
+    "outcome": "user decision",
+    "status": "pending",
+    "next_action": "publish and point pachivo.co at the Lovable app when ready"
+  },
+  {
+    "capability": "verification: build, routes, runtime, quote flow",
+    "source": "-",
+    "outcome": "-",
+    "status": "pending",
+    "next_action": "live quote email send"
+  }
+]
