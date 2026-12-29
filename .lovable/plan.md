@@ -23,7 +23,7 @@ Direction, drawn from the two references (Hasho's bold "concept to creation" her
 - Checked on desktop, tablet and phone.
 
 ## 3. New pages
-- **Portfolio** (`/portfolio`): grid of boxes with photo, title and category, with category filter. No inner pages. Starts empty with a friendly placeholder until the client adds items in the admin panel.
+- **Portfolio** (`/portfolio`): grid of boxes with photo, title and category, with category filter. No inner pages. Starts with photos from the Instagram account the client named (instagram.com/hasho_embroidery_); the client adds, changes or removes boxes in the admin panel.
 - **About Us** (`/about`): story, what PACHIVO makes, capabilities, figures, quote banner.
 - **Contact Us** (`/contact`): email, phone, WhatsApp, address, social links, hours, and a contact form that emails the same support mailbox as quotes.
 - All three added to the menu, footer and sitemap, each with its own title and description for Google.
@@ -53,7 +53,9 @@ All current content is carried over into the database first, so the site looks c
 - Email address for the first admin account.
 - Business address (can also be typed into the admin panel later; left out of the site until given).
 - New Spacemail mailbox password, entered in the secure form (quote and contact emails cannot send until then).
-- Real portfolio photos and real customer reviews, added through the admin panel.
+- Portfolio photos: I will try to collect them from the Instagram account. Instagram often blocks automatic collection; if it does, the client sends the photos as files or uploads them in the admin panel.
+- Confirmation that PACHIVO may show Hasho Embroidery's Instagram work as its own portfolio (the account carries a different brand name).
+- Real customer reviews, added through the admin panel.
 
 ## Suggestions to make the site better
 - Replace the example reviews (currently labelled "fictional") with real Google reviews and a link to the Google profile; this matters a lot to US buyers.
