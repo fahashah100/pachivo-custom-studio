@@ -31,9 +31,9 @@ function PortfolioPage() {
       <div className="section section-container">
         {categories.length > 1 && (
           <nav className="portfolio-filter" aria-label="Portfolio categories">
-            <Link className="chip" to="/portfolio" search={{}} aria-current={active ? undefined : "true"}>All</Link>
+            <Link className="chip" to="/portfolio" search={{}} {...(active ? {} : { "data-active": "" })}>All</Link>
             {categories.map((name) => (
-              <Link className="chip" key={name} to="/portfolio" search={{ category: name }} aria-current={active === name ? "true" : undefined}>{name}</Link>
+              <Link className="chip" key={name} to="/portfolio" search={{ category: name }} {...(active === name ? { "data-active": "" } : {})}>{name}</Link>
             ))}
           </nav>
         )}
