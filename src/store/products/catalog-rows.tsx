@@ -1,62 +1,65 @@
+import { ArrowRight } from "lucide-react";
 import { AppLink as Link } from "../link";
-import { Icon } from "../site-icon";
 import { Reveal } from "../motion-effects";
-import { apparelListings, patchListings } from "./catalog-sections";
+import { useSite } from "../site-context";
 import { JacketCollection } from "./jacket-collection";
-import { ListingGrid, listingCard } from "./listing-grid";
+import { ListingGrid, listingCard, type ListingCard } from "./listing-grid";
 
-const patchCategory = {
-  id: "patches",
-  title: "Custom Patches",
-  href: "/products/patches",
-  cards: patchListings.slice(0, 4).map(listingCard),
-};
+type Row = { id: string; title: string; href: string; cards: ListingCard[]; cover?: boolean };
 
-const apparelCategories = apparelListings
-  .filter(({ slug }) => slug !== "jackets")
-  .map(({ slug, name, image, referenceImages }) => {
-    const href = `/products/${slug}`;
-    const photos = [image, ...(referenceImages ?? [])].filter((photo) => photo !== undefined);
-
-    return {
-      id: slug,
-      title: name,
-      href,
-      cards: photos.slice(0, 4).map((photo, index) => ({
-        href: `${href}#product-photo-${index + 1}`,
-        name: photo.alt,
-        image: photo,
-      })),
-    };
-  });
-
-const categoryLinks = [patchCategory, { id: "jackets", title: "Custom Jackets" }, ...apparelCategories];
-
-function CatalogRow({ id, title, href, cards }: typeof patchCategory) {
+function CatalogRow({ id, title, href, cards, cover = false }: Row) {
   return (
     <section className="catalog-section" id={id} aria-labelledby={`${id}-title`}>
-      <Reveal as="h2" id={`${id}-title`}>{title}</Reveal>
-      <ListingGrid cards={cards} />
-      <Link className="button catalog-more" href={href} aria-label={`See more ${title.toLowerCase()}`}>
-        See more <Icon name="arrow-right" />
+      <Reveal as="header" className="section-head">
+        <h2 id={`${id}-title`}>{title}</h2>
+      </Reveal>
+      <ListingGrid cards={cards} cover={cover} />
+      <Link className="button button--ghost catalog-more" href={href} aria-label={`See more ${title.toLowerCase()}`}>
+        See more <ArrowRight aria-hidden="true" />
       </Link>
     </section>
   );
 }
 
+// The full catalog: patches, jackets, then one row per apparel listing.
 export function CatalogRows({ showNavigation = false }: { showNavigation?: boolean }) {
+  const { products } = useSite();
+  const patchRow: Row = {
+    id: "patches",
+    title: "Custom patches",
+    href: "/products/patches",
+    cards: products.filter(({ category }) => category === "patches").slice(0, 8).map(({ slug, name, image }) => ({ href: `/products/${slug}`, name, image })),
+    cover: true,
+  };
+  const apparelRows: Row[] = products
+    .filter(({ category, slug }) => category === "apparel" && slug !== "jackets")
+    .map(({ slug, name, image, gallery }) => {
+      const href = `/products/${slug}`;
+      const photos = [...(image ? [image] : []), ...gallery];
+      return {
+        id: slug,
+        title: name,
+        href,
+        cards: photos.slice(0, 4).map((photo, index) => ({
+          href: `${href}#product-photo-${index + 1}`,
+          name: photo.alt || name,
+          image: photo,
+        })),
+      };
+    });
+  const hasJackets = products.some(({ category }) => category.endsWith("jackets"));
+  const links = [patchRow, ...(hasJackets ? [{ id: "jackets", title: "Custom jackets" }] : []), ...apparelRows];
+
   return (
     <>
       {showNavigation && (
         <nav className="catalog-section-links" aria-label="Product categories">
-          {categoryLinks.map(({ id, title }) => (
-            <a className="catalog-link" href={`#${id}`} key={id}>{title}</a>
-          ))}
+          {links.map(({ id, title }) => <a className="chip" href={`#${id}`} key={id}>{title}</a>)}
         </nav>
       )}
-      <CatalogRow {...patchCategory} />
+      {patchRow.cards.length > 0 && <CatalogRow {...patchRow} />}
       <JacketCollection />
-      {apparelCategories.map((category) => <CatalogRow key={category.id} {...category} />)}
+      {apparelRows.map((row) => <CatalogRow key={row.id} {...row} />)}
     </>
   );
 }

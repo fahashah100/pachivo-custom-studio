@@ -1,36 +1,35 @@
-import { animate, useInView, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useMotion } from "./motion-effects";
 
 const number = new Intl.NumberFormat("en-US");
 
 export function StoreFigures({ figures }: {
-  figures: { label: string; value: number; suffix?: string }[];
+  figures: { label: string; value: number; suffix: string }[];
 }) {
   const list = useRef<HTMLDListElement>(null);
-  const inView = useInView(list, { once: true, amount: 0.35 });
-  const reducedMotion = useReducedMotion();
-  const [progress, setProgress] = useState<number | null>(null);
+  const [progress, setProgress] = useState(1);
 
-  useEffect(() => {
-    if (!inView || reducedMotion) return;
-    const animation = animate(0, 1, {
-      duration: 1.3,
-      ease: "easeOut",
-      onUpdate: setProgress,
+  useMotion(list, ({ gsap }, element) => {
+    const count = { progress: 0 };
+    setProgress(0);
+    gsap.to(count, {
+      progress: 1, duration: 1.6, ease: "power2.out",
+      onUpdate: () => setProgress(count.progress),
+      scrollTrigger: { trigger: element, start: "top 88%", once: true },
     });
-    return () => animation.stop();
-  }, [inView, reducedMotion]);
+  });
 
+  if (!figures.length) return null;
   return (
     <dl className="store-figures" ref={list}>
-      {figures.map(({ label, value, suffix = "" }) => (
+      {figures.map(({ label, value, suffix }) => (
         <div key={label}>
           <dt>{label}</dt>
           <dd>
             <span className="sr-only">{number.format(value)}{suffix}</span>
             <span className="figure-value" aria-hidden="true">
               <span className="figure-width">{number.format(value)}{suffix}</span>
-              <span className="figure-count">{number.format(Math.floor(value * (reducedMotion ? 1 : progress ?? 1)))}{suffix}</span>
+              <span className="figure-count">{number.format(Math.floor(value * progress))}{suffix}</span>
             </span>
           </dd>
         </div>

@@ -1,40 +1,41 @@
+import { ArrowRight } from "lucide-react";
 import { Image } from "../image";
 import { AppLink as Link } from "../link";
-import { ListingQuote } from "../quote-dialog";
-import { Icon } from "../site-icon";
-import { catalogDiscount, type Listing } from "./catalog";
-import { MotionGrid } from "./motion-grid";
+import { Stagger } from "../motion-effects";
+import { QuoteButton } from "../quote-dialog";
+import { useSite } from "../site-context";
+import type { Product, SiteImage } from "../site-types";
 
-type ListingCard = Pick<Listing, "name" | "image"> & {
-  href: string;
-  description?: string;
-};
+export type ListingCard = { href: string; name: string; image: SiteImage | null; description?: string };
 
-export function listingCard(listing: Listing): ListingCard {
-  return { ...listing, href: `/products/${listing.slug}` };
+export function listingCard({ slug, name, image, description }: Product): ListingCard {
+  return { href: `/products/${slug}`, name, image, description };
 }
 
-export function ListingGrid({ cards, heading: Heading = "h3" }: { cards: ListingCard[]; heading?: "h3" | "h4" }) {
+export function ListingGrid({ cards, heading: Heading = "h3", cover = false }: {
+  cards: ListingCard[];
+  heading?: "h3" | "h4";
+  cover?: boolean;
+}) {
+  const { general } = useSite();
   return (
-    <MotionGrid>
+    <Stagger className={`catalog-grid listing-grid ${cover ? "listing-grid--cover" : ""}`} role="list">
       {cards.map(({ href, name, description, image }) => (
         <li key={href}>
-          <span className="catalog-discount">{catalogDiscount}% off</span>
+          {general.discount > 0 && <span className="catalog-discount">{general.discount}% off</span>}
           <Link className="catalog-card" href={href} aria-label={`See more about ${name}`}>
             {image && (
               <div className="catalog-card-image">
-                <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes={Heading === "h4"
-                  ? "(max-width: 1000px) 42vw, (max-width: 1440px) 28vw, 400px"
-                  : "(max-width: 1000px) 42vw, (max-width: 1440px) 20vw, 290px"} />
+                <Image src={image.src} alt={image.alt} width={image.width} height={image.height} />
               </div>
             )}
             <Heading>{name}</Heading>
             {description && <p>{description}</p>}
-            <span className="catalog-link">See more <Icon name="arrow-right" /></span>
+            <span className="catalog-link">See more <ArrowRight aria-hidden="true" /></span>
           </Link>
-          <ListingQuote name={name} />
+          <QuoteButton className="catalog-quote" listing={name} arrow={false}>Free Quote</QuoteButton>
         </li>
       ))}
-    </MotionGrid>
+    </Stagger>
   );
 }

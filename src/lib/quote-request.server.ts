@@ -1,10 +1,6 @@
-import { lookup } from "node:dns/promises";
-import nodemailer from "nodemailer";
 import { artworkCountLimit, artworkLimit, artworkType } from "../store/quote-artwork";
 import { minimumOrderQuantity } from "../store/quote-quantity";
-
-const supportEmail = "support@pachivo.co";
-const emailPattern = /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-z\d](?:[a-z\d-]*[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]*[a-z\d])?)*$/i;
+import { emailPattern, sendSupportMail } from "./mail.server";
 
 const requestLimit = artworkLimit + 64 * 1024;
 const uploadSizeError = "Design files must total 3 MB or less.";
@@ -15,17 +11,9 @@ const fileSignatures: Record<string, Buffer> = {
   "application/pdf": Buffer.from("%PDF-"),
 };
 
-// Resolve to IPv4 first, as the original site did; fall back to the hostname where lookups are unavailable.
-async function smtpAddress(hostname: string): Promise<string> {
-  try {
-    const address = await smtpAddress(hostname);
-    return address;
-  } catch {
-    return hostname;
-  }
-}
-
-export async function handleQuoteRequest(request: Request): Promise<Response> {
+// `minimumOrder` is the minimum the admin set; without it the default minimum applies.
+export async function handleQuoteRequest(request: Request, options: { minimumOrder?: number } = {}): Promise<Response> {
+  const minimumOrder = options.minimumOrder ?? minimumOrderQuantity;
   const contentType = request.headers.get("content-type") ?? "";
   const format = (contentType.split(";")[0] ?? "").trim().toLowerCase();
   if (format !== "application/json" && format !== "multipart/form-data") {
@@ -80,8 +68,8 @@ export async function handleQuoteRequest(request: Request): Promise<Response> {
   ) {
     return Response.json({ error: "Check the quote request fields and try again." }, { status: 400 });
   }
-  if (amount < minimumOrderQuantity) {
-    return Response.json({ error: `The minimum order is ${minimumOrderQuantity} pieces.` }, { status: 400 });
+  if (amount < minimumOrder) {
+    return Response.json({ error: `The minimum order is ${minimumOrder} pieces.` }, { status: 400 });
   }
 
   if (format === "application/json" && artwork !== undefined && artwork !== "") {
@@ -118,52 +106,23 @@ export async function handleQuoteRequest(request: Request): Promise<Response> {
     attachments.push({ filename, content, contentType });
   }
 
-  const password = process.env["SMTP_PASSWORD"];
-  if (!password) {
-    console.error("SMTP_PASSWORD is missing for quote email delivery.");
-    return Response.json({ error: "Quote email is unavailable." }, { status: 503 });
-  }
-
-  try {
-    const hostname = process.env["SMTP_HOST"] || "mail.spacemail.com";
-    const port = Number(process.env["SMTP_PORT"] || 465);
-    const address = await smtpAddress(hostname);
-    const transporter = nodemailer.createTransport({
-      host: address,
-      port,
-      secure: port === 465,
-      requireTLS: port !== 465,
-      tls: { servername: hostname },
-      auth: { user: supportEmail, pass: password },
-      connectionTimeout: 8_000,
-      greetingTimeout: 8_000,
-      socketTimeout: 12_000,
-      disableFileAccess: true,
-      disableUrlAccess: true,
-    });
-
-    await transporter.sendMail({
-      from: { name: "Pachivo Website", address: supportEmail },
-      to: supportEmail,
-      replyTo: email,
-      attachments,
-      subject: "New Pachivo quote request",
-      text: [
-        `Name: ${name.trim()}`,
-        `Business: ${business.trim() || "Not provided"}`,
-        `Email: ${email}`,
-        `Product or service: ${patchType.trim()}`,
-        `Quantity: ${amount}`,
-        "",
-        "Project details:",
-        details.trim() || "Not provided",
-      ].join("\n"),
-    });
-  } catch (error) {
-    const code = error instanceof Error && "code" in error ? error.code : "UNKNOWN";
-    console.error("Quote email delivery failed", code);
-    return Response.json({ error: "Could not send the quote email." }, { status: 502 });
-  }
+  const outcome = await sendSupportMail({
+    subject: "New Pachivo quote request",
+    replyTo: email,
+    attachments,
+    text: [
+      `Name: ${name.trim()}`,
+      `Business: ${business.trim() || "Not provided"}`,
+      `Email: ${email}`,
+      `Product or service: ${patchType.trim()}`,
+      `Quantity: ${amount}`,
+      "",
+      "Project details:",
+      details.trim() || "Not provided",
+    ].join("\n"),
+  });
+  if (outcome === "unavailable") return Response.json({ error: "Quote email is unavailable." }, { status: 503 });
+  if (outcome === "failed") return Response.json({ error: "Could not send the quote email." }, { status: 502 });
 
   return Response.json({ ok: true });
 }

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   createRootRouteWithContext,
+  useLocation,
   useRouter,
   HeadContent,
   Scripts,
@@ -10,9 +11,12 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { StoreMotion } from "../store/motion-effects";
+import { supabase } from "../integrations/supabase/client";
+import { SiteFooter, SiteHeader } from "../store/layout";
 import { StoreNotFound } from "../store/not-found";
+import { QuoteProvider } from "../store/quote-dialog";
 import { pageMeta } from "../store/seo";
+import { SiteProvider, siteQueryOptions } from "../store/site-context";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -27,7 +31,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <main className="policy-page section-container">
+    <main id="main" className="policy-page section-container">
       <h1>This page didn’t load</h1>
       <p>Something went wrong on our end. You can try again or head back home.</p>
       <section>
@@ -49,6 +53,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Site content (contact details, texts, products) for the header, footer and every page.
+  loader: ({ context }) => context.queryClient.fetchQuery(siteQueryOptions),
   head: () => ({
     // Each content route sets its own head(). Never add og:image or twitter:image here.
     meta: [
@@ -60,6 +66,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ),
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" },
       {
         rel: "stylesheet",
         href: appCss,
@@ -89,15 +98,36 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+// Admin and sign-in screens have their own frame; every other page gets the store header and footer.
+const barePaths = ["/admin", "/auth", "/reset-password"];
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const site = Route.useLoaderData();
+  const router = useRouter();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const bare = barePaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      void router.invalidate();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <StoreMotion>
-        <Outlet />
-      </StoreMotion>
+      <SiteProvider site={site}>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        {bare ? <Outlet /> : (
+          <QuoteProvider>
+            <SiteHeader />
+            <Outlet />
+            <SiteFooter />
+          </QuoteProvider>
+        )}
+      </SiteProvider>
     </QueryClientProvider>
   );
 }

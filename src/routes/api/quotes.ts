@@ -6,8 +6,11 @@ export const Route = createFileRoute("/api/quotes")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { handleQuoteRequest } = await import("../../lib/quote-request.server");
-        return handleQuoteRequest(request);
+        const [{ handleQuoteRequest }, { fetchMinimumOrder }] = await Promise.all([
+          import("../../lib/quote-request.server"),
+          import("../../lib/site.server"),
+        ]);
+        return handleQuoteRequest(request, { minimumOrder: await fetchMinimumOrder() });
       },
     },
   },

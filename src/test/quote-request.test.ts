@@ -24,6 +24,11 @@ describe("quote request rules", () => {
     expect(await result(quoteForm({ quantity: "29" }))).toEqual({ status: 400, body: { error: "The minimum order is 30 pieces." } });
   });
 
+  it("uses the minimum order the admin set instead of the default", async () => {
+    const response = await handleQuoteRequest(quoteForm({ quantity: "40" }), { minimumOrder: 50 });
+    expect({ status: response.status, body: await response.json() }).toEqual({ status: 400, body: { error: "The minimum order is 50 pieces." } });
+  });
+
   it("rejects more than 3 design files", async () => {
     const files = [1, 2, 3, 4].map((n) => new File([png], `design-${n}.png`));
     expect(await result(quoteForm({}, files))).toEqual({ status: 400, body: { error: "Attach up to 3 design files." } });
