@@ -51,7 +51,7 @@ All current content is carried over into the database first, so the site looks c
 
 ## Needed from the client
 - Email address for the first admin account.
-- Business address (can also be typed into the admin panel later; left out of the site until given).
+- Real business address: the site starts with the placeholder "ABC Street, 123", which the client replaces in the admin panel.
 - New Spacemail mailbox password, entered in the secure form (quote and contact emails cannot send until then).
 - Portfolio photos: I will try to collect them from the Instagram account. Instagram often blocks automatic collection; if it does, the client sends the photos as files or uploads them in the admin panel.
 - Confirmation that PACHIVO may show Hasho Embroidery's Instagram work as its own portfolio (the account carries a different brand name).
