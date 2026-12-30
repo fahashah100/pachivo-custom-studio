@@ -265,8 +265,8 @@ a.chip:hover, a.chip[data-active] { background: var(--foreground); color: #fff; 
 .benefit svg { width: 34px; height: 34px; padding: 8px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
 .store-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: clamp(14px, 2vw, 24px); margin-top: clamp(28px, 4vw, 52px); }
 .store-figures > div { display: flex; flex-direction: column-reverse; align-items: center; min-width: 0; padding: clamp(22px, 3vw, 38px) 12px; border-radius: var(--radius); background: var(--foreground); color: var(--cream); text-align: center; }
-.store-figures dt { font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-.store-figures dd { color: var(--surface); font-family: var(--font-display); font-size: clamp(48px, 5.5vw, 76px); font-weight: 800; line-height: 1; }
+.store-figures dt { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.store-figures dd { color: var(--surface); font-family: var(--font-display); font-size: clamp(32px, 3.2vw, 44px); font-weight: 700; line-height: 1; }
 .figure-value { display: inline-grid; font-variant-numeric: tabular-nums; }
 .figure-value > span { grid-area: 1 / 1; text-align: center; }
 .figure-width { visibility: hidden; }
