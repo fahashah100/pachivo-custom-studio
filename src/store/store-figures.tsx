@@ -29,7 +29,7 @@ export function StoreFigures({ figures }: {
             <span className="sr-only">{number.format(value)}{suffix}</span>
             <span className="figure-value" aria-hidden="true">
               <span className="figure-width">{number.format(value)}{suffix}</span>
-              <span className="figure-count">{number.format(Math.floor(value * progress))}{suffix}</span>
+              <span className="figure-count">{number.format(suffix === "+" ? Math.floor(value * progress) : value)}{suffix}</span>
             </span>
           </dd>
         </div>

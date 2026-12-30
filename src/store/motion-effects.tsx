@@ -77,7 +77,9 @@ export function Stagger({ as = "ul", children, ...rest }: Omit<RevealProps, "del
   useMotion(ref, ({ gsap }, element) => {
     if (!belowScreen(element)) return;
     gsap.from(element.children, {
-      y: 44, autoAlpha: 0, duration: 0.7, stagger: 0.07, ease: "power3.out",
+      // Keep cards inside their layout space while revealing: translating the
+      // row down can cover the following heading or catalog button.
+      scale: 0.98, autoAlpha: 0, duration: 0.7, stagger: 0.07, ease: "power3.out",
       scrollTrigger: { trigger: element, start: "top 88%", once: true },
     });
   });
