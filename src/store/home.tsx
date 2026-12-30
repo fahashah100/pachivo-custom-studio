@@ -47,7 +47,7 @@ export function Home() {
           )}
         </div>
         <div className="hero-visual">
-          <Image className="hero-image" src="/images/portfolio/flag-embroidery-in-production.webp" alt="An embroidery machine stitching a red, white and blue flag patch" width={360} height={640} fetchPriority="high" loading="eager" />
+          <Image className="hero-image" src="/images/hero-patch-jacket.webp" alt="A black leather jacket covered with embroidered patches on a workbench beside thread, scissors and loose patches" width={1600} height={800} fetchPriority="high" loading="eager" />
         </div>
       </section>
 
