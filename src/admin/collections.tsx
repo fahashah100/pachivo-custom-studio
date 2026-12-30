@@ -202,6 +202,7 @@ function PortfolioForm({ entry, change, rows }: FormProps) {
   return (
     <>
       <Text label="Title" value={entry["title"]} onChange={(title) => change({ title })} />
+      <Text label="Description" value={entry["description"]} onChange={(description) => change({ description })} area hint="Two short sentences describing the photo. Keep the length similar to the other items." />
       <label className="field">
         Category
         <input list="portfolio-categories" value={str(entry["category"])} onChange={(event) => change({ category: event.target.value })} />
@@ -217,8 +218,8 @@ export function PortfolioAdmin() {
   return (
     <CollectionManager
       table="portfolio_items" title="Portfolio" itemName="portfolio item"
-      intro="Each item is one box on the Portfolio page: a photo, a title and a category."
-      blank={() => ({ title: "", category: "", image: null })}
+      intro="Each item is one box on the Portfolio page: a photo, a title, a short description and a category."
+      blank={() => ({ title: "", description: "", category: "", image: null })}
       summary={(entry) => ({ title: str(entry["title"]), note: str(entry["category"]), image: parseImage(entry["image"])?.src ?? null })}
       check={(entry) => {
         if (!str(entry["title"]).trim()) return "Enter a title.";

@@ -244,14 +244,16 @@ a.chip:hover, a.chip[data-active] { background: var(--foreground); color: #fff; 
 
 /* Portfolio */
 .portfolio-filter { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: clamp(22px, 3vw, 36px); }
-.portfolio-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.8vw, 22px); }
-.portfolio-box { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius); background: var(--foreground); overflow: hidden; }
-.portfolio-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms cubic-bezier(.2,.8,.3,1); }
-.portfolio-box:hover img { transform: scale(1.07); }
-.portfolio-box figcaption { position: absolute; inset: auto 0 0; display: grid; justify-items: start; gap: 8px; padding: 44px 16px 16px; background: linear-gradient(transparent, rgb(16 13 10 / .88)); color: #fff; }
+.portfolio-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.8vw, 22px); }
+.portfolio-grid > li { min-width: 0; }
+.portfolio-box { height: 100%; border-radius: var(--radius); background: var(--foreground); overflow: hidden; }
+.portfolio-photo { aspect-ratio: 1; background: var(--surface); overflow: hidden; }
+.portfolio-box img { width: 100%; height: 100%; object-fit: contain; }
+.portfolio-box figcaption { display: grid; justify-items: start; gap: 10px; padding: 20px; color: #fff; }
 .portfolio-box strong { font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.05; text-transform: uppercase; }
-@media (max-width: 1000px) { .portfolio-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 680px) { .portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .portfolio-box strong { font-size: 19px; } }
+.portfolio-box figcaption p { margin: 0; color: var(--cream); font-size: 14px; line-height: 1.55; }
+@media (max-width: 1000px) { .portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .portfolio-grid { grid-template-columns: 1fr; } }
 
 /* Benefits and figures */
 .benefit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px clamp(14px, 2vw, 24px); }

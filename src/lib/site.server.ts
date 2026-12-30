@@ -11,7 +11,7 @@ export async function fetchSiteData(): Promise<SiteData> {
     supabasePublic.from("site_settings").select("key, value"),
     supabasePublic.from("page_content").select("page, content"),
     supabasePublic.from("products").select("id, slug, name, description, category, styles, image, gallery").order("sort_order"),
-    supabasePublic.from("portfolio_items").select("id, title, category, image").order("sort_order"),
+    supabasePublic.from("portfolio_items").select("id, title, description, category, image").order("sort_order"),
     supabasePublic.from("reviews").select("id, name, quote, rating, photo_url").order("sort_order"),
   ]);
   const failed = [settings, pages, products, portfolio, reviews].find(({ error }) => error);
@@ -39,7 +39,7 @@ export async function fetchSiteData(): Promise<SiteData> {
     })),
     portfolio: (portfolio.data ?? []).flatMap((row) => {
       const image = parseImage(row.image);
-      return image ? [{ id: row.id, title: row.title, category: row.category, image }] : [];
+      return image ? [{ id: row.id, title: row.title, description: row.description, category: row.category, image }] : [];
     }),
     reviews: (reviews.data ?? []).map((row) => ({
       id: row.id, name: row.name, quote: row.quote, rating: row.rating, photo: row.photo_url,

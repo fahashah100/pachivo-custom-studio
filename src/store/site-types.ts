@@ -78,7 +78,7 @@ export type Product = {
   image: SiteImage | null;
   gallery: SiteImage[];
 };
-export type PortfolioItem = { id: string; title: string; category: string; image: SiteImage };
+export type PortfolioItem = { id: string; title: string; description: string; category: string; image: SiteImage };
 export type Review = { id: string; name: string; quote: string; rating: number; photo: string | null };
 
 export type SiteData = {

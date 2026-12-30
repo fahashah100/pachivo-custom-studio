@@ -9,13 +9,16 @@ import type { PortfolioItem } from "./site-types";
 export function PortfolioGrid({ items }: { items: PortfolioItem[] }) {
   return (
     <Stagger className="portfolio-grid" role="list">
-      {items.map(({ id, title, category, image }) => (
+      {items.map(({ id, title, description, category, image }) => (
         <li key={id}>
           <figure className="portfolio-box">
-            <Image src={image.src} alt={image.alt || title} width={image.width} height={image.height} />
+            <div className="portfolio-photo">
+              <Image src={image.src} alt={image.alt || title} width={image.width} height={image.height} />
+            </div>
             <figcaption>
               {category && <span className="chip chip--solid">{category}</span>}
               <strong>{title}</strong>
+              {description && <p>{description}</p>}
             </figcaption>
           </figure>
         </li>
