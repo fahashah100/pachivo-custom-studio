@@ -8,7 +8,7 @@ export const Route = createFileRoute("/")({
       "PACHIVO | Custom Patches & Jackets",
       "Shop custom jackets and embroidered, woven, PVC, leather and chenille patches for teams, brands and businesses.",
     ),
-    links: [{ rel: "preload", as: "image", href: "/images/hero-patch-jacket.webp", fetchPriority: "high" }],
+    links: [{ rel: "preload", as: "image", href: "/images/pachivo-varsity-hero.webp", fetchPriority: "high" }],
   }),
   component: Home,
 });
