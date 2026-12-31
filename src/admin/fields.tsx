@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { parseImage, type SiteImage } from "@/store/site-types";
+import { Image } from "@/store/image";
 import { str, uploadImage, type Entry } from "./db";
 
 export type SimpleField = { key: string; label: string; type: "text" | "textarea" | "number"; hint?: string; wide?: boolean };
@@ -114,7 +115,7 @@ export function ImageField({ label, folder, value, onChange, required = false }:
     <div className="field wide">
       <span>{label}</span>
       <div className="image-field">
-        {image ? <img className="admin-thumb" src={image.src} alt="" /> : <span className="admin-thumb" aria-hidden="true" />}
+        {image ? <Image className="admin-thumb" src={image.src} alt="" /> : <span className="admin-thumb" aria-hidden="true" />}
         <input type="file" accept="image/png,image/jpeg,image/webp" aria-label={`Upload ${label.toLowerCase()}`} disabled={busy} onChange={async (event) => {
           const file = event.target.files?.[0];
           event.target.value = "";
@@ -161,7 +162,7 @@ export function GalleryField({ label, folder, value, onChange }: {
       <div className="gallery-edit">
         {images.map((image, index) => (
           <div className="gallery-edit-item" key={`${image.src}-${index}`}>
-            <img className="admin-thumb" src={image.src} alt="" />
+            <Image className="admin-thumb" src={image.src} alt="" />
             <input aria-label={`Caption for photo ${index + 1}`} placeholder="Caption" value={image.alt} onChange={(event) => onChange(images.map((old, at) => (at === index ? { ...old, alt: event.target.value } : old)))} />
             <RowButtons index={index} count={images.length} label={`photo ${index + 1}`} onMove={(to) => onChange(move(images, index, to))} onRemove={() => onChange(images.filter((_, at) => at !== index))} />
           </div>
